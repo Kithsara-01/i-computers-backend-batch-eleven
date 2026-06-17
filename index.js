@@ -5,7 +5,8 @@ import jwt from "jsonwebtoken";
 import authenticate from './middlewares/authenticate.js';
 import productRouter from './routers/productRouter.js';
 
-import dotenv from "dotenv";
+
+import dotenv from "dotenv";  //.env liabrary eka import kara ganima
 dotenv.config() ;  // load environment variables from .env file
 
 const mongoDBURI =  process.env.MONGO_URI;
