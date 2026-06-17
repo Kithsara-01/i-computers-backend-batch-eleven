@@ -5,8 +5,12 @@ import jwt from "jsonwebtoken";
 import authenticate from './middlewares/authenticate.js';
 import productRouter from './routers/productRouter.js';
 
+import dotenv from "dotenv";
+dotenv.config() ;  // load environment variables from .env file
 
-const mongoDBURI = "mongodb+srv://admin:1234@cluster0.htojfrs.mongodb.net/?appName=Cluster0" ;
+const mongoDBURI =  process.env.MONGO_URI;
+
+
 mongoose.connect(mongoDBURI).then(
     ()=>{
         console.log("MongoDB connected successfully.")

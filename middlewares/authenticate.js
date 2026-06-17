@@ -1,4 +1,7 @@
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+
+dotenv.config() ;  // load environment variables from .env file
 
 export default function authenticate(req, res, next) {
 
@@ -10,7 +13,7 @@ export default function authenticate(req, res, next) {
         }else{
             const token = header.replace("Bearer ", ""); // header eken ena value eka token ekata convert karanwa, Bearer word eka replace karanwa, meka frontend/postman eke header e
 
-            jwt.verify(token, "secretkey99!!!!!" , 
+            jwt.verify(token, process.env.JWT_SECRET_KEY , 
                 (err, decoded)=>{
 
                     if(decoded == null){
