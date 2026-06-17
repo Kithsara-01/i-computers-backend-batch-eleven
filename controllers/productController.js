@@ -1,0 +1,147 @@
+import Product from "../models/product.js";
+
+
+//create
+export async function createProduct(req, res) {
+
+    if(req.user == null){
+        res.status(401).json({ message: "Unauthorized" });
+        return;
+    }
+
+    if(!req.user.isAdmin){
+        res.status(403).json({ message: "Only admins can create products" });
+        return;
+    }
+
+    try{
+         const existingProduct = await Product.findOne({ productId : req.body.productId })
+
+         if(existingProduct != null){
+            res.status(400).json({ message : "Product with the same productId already exists" });
+            return;
+             
+         }
+
+
+         const product = new Product(req.body);
+         await product.save();
+
+         res.json({ message : "Product created successfully"});
+
+    }catch(err){
+        res.status(500).json({ message : err.message });
+
+    }
+
+}
+
+
+//read
+export async function getAllProducts(req, res) {
+
+    try{
+       
+        if(req.user != null && req.user.isAdmin){
+            const products = await Product.find();
+            res.json(products);
+
+        }else{
+            const products = await Product.find({ isAvailable : true }); // only show available products to non-admin users
+            res.json(products);
+        }
+
+    }catch(err){
+        res.status(500).json({ message : err.message });
+    }
+}
+
+
+//delete
+export async function deleteProduct(req, res) {
+
+    if(req.user != null && req.user.isAdmin){
+        try{
+
+            const product = await Product.findOne({productId  : req.params.productId });
+
+            if(product == null){
+                res.status(404).json({ message : "Product not found" });
+                return;
+
+            }else{
+
+                await Product.deleteOne({ productId : req.params.productId });
+                res.json({ message : "Product deleted successfully" });
+
+            }
+
+
+        }catch(err){
+            res.status(500).json({ message : err.message });
+
+        }
+
+    }else{
+        res.status(403).json({ message: "Only admins can delete products" });
+        return;
+
+    }
+}
+
+
+
+//update
+export async function updateProduct(req, res) {  // async await walata aniwarnam try-catch danna ona
+    if(req.user != null && req.user.isAdmin){
+
+        try{
+
+            if(req.body.productId != null){   // update karann ena request eke en data wala product id eka null wenna ona, mokada product id eka update karth eka system ekata prashnayak wenn puluwan
+                res.status(400).json({ message : "Product ID cannot be updated" });
+                return;
+            }
+
+            await Product.updateOne({productId : req.params.productId} , req.body);  
+            res.json({ message : "Product updated successfully" });
+
+        }catch(err){
+            req.status(500).json({ message : err.message });
+
+        }
+
+    }else{
+        res.status(403).json({ message: "Only admins can update products" });
+        return;
+    }
+
+}
+
+export async function getProductById(req, res) {
+    try{
+
+        const product = await Product.findOne({ productId : req.params.productId });
+
+        if(product == null){
+
+            res.status(404).json({ message : "Product not found" });
+            return;
+        }
+
+        if(product.isAvailable){
+            res.json(product);
+        }else{
+            if(req.user != null && req.user,isAdmin){
+                res.json(product);
+            }else{
+                res.status(403).json({ message : "Only admins can view unavailable products" });
+                return;
+            }
+        }
+
+    }catch(err){
+
+        res.status(500).json({ message : err.message });
+
+    }
+}
